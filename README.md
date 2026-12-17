@@ -31,4 +31,5 @@ The game sends a snapshot to Swift after each completed action. The app writes i
 - `web/` contains the editable game. To update it, install Node 22 or later, run `npm ci` and then `npm run verify`. Commit the refreshed `Essence/Game/` files alongside your changes.
 - `npm test` checks transfers, persistence, gameplay, 3D geometry and the offline document.
 - `scripts/build-simulator.sh` runs an unsigned Xcode simulator build on macOS and checks the embedded resources.
+- Run `scripts/test-iphone.sh` or press **⌘U** in Xcode with a simulator selected. The UI test checks a real tap transfer, app relaunch, restored save and inventory swap in an isolated simulator session.
 - Third-party notices for Three.js, Cinzel and EB Garamond are in `Essence/Game/Notices/`.

@@ -4,8 +4,15 @@ import Foundation
 struct WorkshopStore {
     private let directory: URL
 
-    init(directory: URL = URL.applicationSupportDirectory) {
-        self.directory = directory
+    init() {
+        #if DEBUG && targetEnvironment(simulator)
+        if let value = ProcessInfo.processInfo.environment["ESSENCE_TEST_SESSION"],
+           let id = UUID(uuidString: value) {
+            directory = URL.temporaryDirectory.appendingPathComponent(id.uuidString)
+            return
+        }
+        #endif
+        directory = URL.applicationSupportDirectory
     }
 
     private var file: URL { directory.appendingPathComponent("workshop-v3.json") }

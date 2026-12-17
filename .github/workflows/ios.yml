@@ -12,10 +12,10 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Verify the game and the bundled resources
@@ -23,5 +23,10 @@ jobs:
           npm ci
           npm run verify
           git diff --exit-code -- Essence/Game
-      - name: Build the iPhone simulator app
-        run: scripts/build-simulator.sh
+      - name: Test a transfer, a relaunch and an inventory swap on iOS
+        run: scripts/test-iphone.sh
+      - name: Compile the unsigned iPhone release
+        run: |
+          xcodebuild -project Essence.xcodeproj -scheme Essence \
+            -destination 'generic/platform=iOS' -configuration Release \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
