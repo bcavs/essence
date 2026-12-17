@@ -12,6 +12,10 @@ A one-finger alchemy workshop. Draw Weight out of a stone and watch it lift off 
 
 For the simulator, choose an iPhone simulator and press **⌘R**. The project includes the offline build, so Xcode can run it without installing Node or downloading packages. Haptics need a physical device. TestFlight and App Store distribution require a paid Apple Developer Program membership and separate signing.
 
+## Personal TestFlight builds
+
+Push to `main` to start **Personal TestFlight** in Xcode Cloud. It archives the **Essence** scheme, assigns a build number and sends successful builds to the **Personal Testing** group for **Essence: Alchemy Workshop**. Follow the build in **App Store Connect → Xcode Cloud**.
+
 ## Playing version 0.3
 
 - Tap an object to bring it to the dial. Drag an essence to another object or an empty tank. A direct pull moves up to 35 units. Circle the dial first to draw more, up to 100.
