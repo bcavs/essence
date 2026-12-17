@@ -10,26 +10,31 @@ final class WorkbenchTests: XCTestCase {
         app.launchEnvironment["ESSENCE_TEST_SESSION"] = UUID().uuidString
         app.launch()
 
-        func button(_ label: String) -> XCUIElement {
-            let match = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
-            XCTAssertTrue(match.waitForExistence(timeout: 25), "Missing \(label) in \(app.debugDescription)")
+        // WebKit presents aria-pressed objects as switches and the inventory
+        // handle as a group. Their accessible names are stable across roles.
+        func control(_ label: String) -> XCUIElement {
+            let match = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+            XCTAssertTrue(match.waitForExistence(timeout: 45), "Missing control: \(label)")
             return match
         }
 
-        button("Draw Weight, 100").tap()
-        button("Tank 1, empty").tap()
-        _ = button("Tank 1, 35 units of Weight")
-        _ = button("Draw Weight, 65")
+        control("Draw Weight, 100 units left").tap()
+        control("Tank 1, empty").tap()
+        _ = control("Tank 1, 35 units of Weight")
+        _ = control("Draw Weight, 65 units left")
         app.terminate()
         app.launch()
-        button("Tank 1, 35 units of Weight").tap()
-        button("Stone I").tap()
-        _ = button("Draw Weight, 100")
-        _ = button("Tank 1, empty")
-        button("Inventory, 10").tap()
-        button("Stone II").tap()
-        button("Swap in").tap()
-        _ = button("Draw Weight, 100")
+        control("Tank 1, 35 units of Weight").tap()
+        control("Stone I").tap()
+        _ = control("Draw Weight, 100 units left")
+        _ = control("Tank 1, empty")
+        control("Inventory, 10 objects in drawer").tap()
+        control("Stone II").tap()
+        control("Swap in").tap()
+        _ = control("Draw Weight, 100 units left")
+        let selection = app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Stone II"))
+        XCTAssertTrue(selection.firstMatch.waitForExistence(timeout: 15))
         #else
         throw XCTSkip("This test uses a separate save in the simulator.")
         #endif
