@@ -4,12 +4,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 project=(-project Essence.xcodeproj -scheme Essence)
 destinations="$(xcodebuild "${project[@]}" -showdestinations)"
-device="$(printf '%s\n' "$destinations" | awk -F 'id:|,' '
-  /platform:iOS Simulator/ && /name:iPhone/ {
-    if (match($0, /id:[[:space:]]*[A-Fa-f0-9-]{36}/)) {
-      id = substr($0, RSTART+RLENGTH-36, 36)
-      if (!fallback) fallback=id
-      if (/name:iPhone 16 Pro,|name:iPhone 16 Pro /) preferred=id
+device="$(printf '%s\n' "$destinations" | awk -F ',' '
+  /platform: *iOS Simulator/ && /name: *iPhone/ {
+    for (i=1; i<=NF; i++) {
+      if ($i !~ /^ *id:/) continue
+      sub(/^ *id: */, "", $i)
+      if (length($i) != 36) continue
+      if (!fallback) fallback=$i
+      if ($0 ~ /name: *iPhone (16|17) Pro *}/) preferred=$i
     }
   }
   END { print (preferred ? preferred : fallback) }')"
