@@ -1,0 +1,124 @@
+/* Brass nameplates track the reservoirs as the player shifts the viewpoint. */
+#game{--sill:calc(clamp(43px,6dvh,64px) + env(safe-area-inset-bottom));--head:clamp(42px,8dvh,78px);--top:max(5px,env(safe-area-inset-top))}
+#game h1{font-size:clamp(25px,min(7.7vw,5.85dvh),64px)}
+#game header{height:var(--head)}
+.reservoir{position:absolute;pointer-events:auto;touch-action:none;top:0;left:0;cursor:grab;border-radius:28%;z-index:2}
+.reservoir span{display:flex;align-items:center;justify-content:center;gap:.24em;padding:.1em .48em .14em;position:absolute;left:50%;top:87%;transform:translateX(-50%);background:linear-gradient(#3e2918,#20130d);color:var(--tone,#ebcc93);box-shadow:inset 0 0 3px #0f0a03,0 2px 3px #17070373;border:1px solid #b78b52;border-radius:6px;font-size:clamp(13px,min(3.65vw,1.94dvh),20px);font-weight:600;line-height:1.15;white-space:nowrap;text-shadow:0 1px 2px #0c0603}
+.reservoir b{font-weight:600;color:#fff4d4}
+.reservoir.full span{background:linear-gradient(#163134,#09171a);border-color:#c89b5c}
+.reservoir.hot,.reservoir.armed{outline:2px solid var(--magic);outline-offset:1px;box-shadow:0 0 14px var(--magic),inset 0 0 14px #fff4}
+.reservoir.hot span,.reservoir.armed span{border-color:var(--magic)}
+.reservoir.bad{outline-color:#e88164;box-shadow:0 0 10px #ad4a32;opacity:.82}
+#controls{top:67%;bottom:var(--sill);height:auto;justify-content:space-evenly;gap:2px;padding-bottom:3px}
+#focusRow{display:flex;align-items:center;gap:10px}
+#focusName{position:static;max-width:none;font-size:clamp(20px,3.35dvh,38px)}
+#flip{pointer-events:auto;color:var(--gold);border-radius:22px;font-size:clamp(16px,2.1dvh,22px);font-weight:600;padding:4px 13px 5px;background:#152321d9;border:1px solid #b88752}
+#flip:before{content:'';position:absolute;inset:-6px -3px}
+#focusRow:has(#flip:not([hidden])) .wing{display:none}
+#essences{width:min(95%,67dvh,646px);gap:clamp(8px,1.5vw,18px)}
+#essences:empty{display:none}
+.draw{height:clamp(43px,6.7dvh,74px);max-width:49%;gap:1%;flex:1;font-size:clamp(16px,min(5vw,2.95dvh),31px);min-width:0}
+.draw.empty{filter:saturate(.27);opacity:.74;cursor:default}
+.draw span{display:flex;align-items:center;justify-content:space-between;gap:.19em;margin:0 9% 4px 5%;line-height:1.07}
+.draw strong{color:var(--accent);font-size:.85em;font-weight:600;font-variant-numeric:lining-nums}
+.draw span:after{content:'';height:3px;border-radius:3px;position:absolute;top:calc(100% + 3px);inset-inline:0;background:linear-gradient(to right,var(--accent) var(--level),#041012 var(--level));box-shadow:0 1px 1px #ffffff21}
+#game .draw.active{opacity:1}
+#game.dragging #focus{color:#fff3cb;text-shadow:0 0 14px var(--magic)}
+#game.dragging #flip{display:none}
+#advice{gap:1px;line-height:1.08;min-height:2.1em;justify-content:center}
+#line{font-size:clamp(17px,min(4.85vw,2.6dvh),28px)}
+#tip{font-size:clamp(15px,min(4.3vw,2.32dvh),23px)}
+.handle{display:flex;align-items:center;justify-content:center;position:absolute;bottom:0;left:0;width:100%;gap:.45em;z-index:8;height:var(--sill);padding:0 0 env(safe-area-inset-bottom);touch-action:none;
+  color:#ffe1a1;background:linear-gradient(#783e16a6,#2d130cd6 94%),url(art/oak.webp) center 50%/100% auto;
+  font:600 clamp(16px,2.22dvh,22px) var(--heading);letter-spacing:.06em;text-shadow:0 1px 3px #170602;border-top:2px solid #ae7342;box-shadow:0 -4px 7px #1407049c,0 -2px 0 #180b04,inset 0 2px #efbf724a,inset 0 6px 0 #3518074f,inset 0 -4px 13px #12040094}
+.handle:before,.handle:after{content:'';width:min(18vw,180px);height:1px;background:linear-gradient(to right,transparent,#c69455);margin:0 .4em}
+.handle:after{transform:scaleX(-1)}
+.handle svg{width:1.36em;stroke-width:1.65}
+.handle .up{width:1em}
+#storedCount{border-radius:50%;height:1.46em;width:1.46em;display:grid;place-items:center;background:#26140b;box-shadow:0 0 0 1px #aa753d;font:600 1em Garamond;letter-spacing:0}
+.handle.over{filter:brightness(1.6)}
+/* Inventory is an inset drawer with a scrolling tray and fixed item details. */
+#inventory{
+  --tile:clamp(60px,min(17.5vw,11dvh),96px);
+  position:fixed;inset:auto 0 0;max-height:94dvh;width:min(100%,615px);max-width:100vw;margin:0 auto;padding:0;
+  background:linear-gradient(#3c1d10a6,#361609cb),url(art/oak.webp) center/cover;
+  border:2px solid #b48043;border-bottom:none;box-shadow:0 -12px 48px #100704a8,inset 0 0 0 3px #261206,inset 0 0 0 4px #bd894c78,inset 0 0 38px 12px #11080695;
+  border-radius:19px 19px 0 0;overflow:hidden;touch-action:pan-y;
+}
+#inventory[open]{animation:pullDrawer .32s cubic-bezier(.18,.85,.26,1)}
+@keyframes pullDrawer{from{transform:translateY(100%)}to{transform:translateY(0)}}
+#inventory::backdrop{background:#0f0806a1;backdrop-filter:blur(2px)}
+.cabinet{max-height:calc(94dvh - 3px);display:flex;flex-direction:column;padding:0 clamp(11px,3vw,20px) max(12px,env(safe-area-inset-bottom));text-shadow:0 2px 3px #100501}
+#drawerTop{flex:none;position:relative;cursor:grab;touch-action:none;display:grid;place-items:center;padding:9px 0 2px}
+.drawerPull{width:72px;height:6px;border-radius:10px;background:linear-gradient(#fdde91,#97582d);box-shadow:0 2px 2px #241006,0 0 1px #180803}
+#drawerTitle{margin:8px 0 0;font-size:clamp(20px,3.1dvh,31px)}
+#inventory .close{position:absolute;top:9px;right:-2px;width:44px;height:44px;color:#ffdf9c;font:28px Georgia}
+#stockList{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#8e5b34 transparent;padding:0 2px 5px}
+#inventory h3{display:flex;gap:9px;align-items:center;text-align:left;color:#ffdfaa;font-size:clamp(17px,2.5dvh,22px);font-weight:600;line-height:1.1;margin:9px 2px}
+#inventory h3:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,#c693545e,transparent)}
+#inventory h3 span{font-size:15px;color:#d4ae7b}
+.cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.copy{position:relative;border-radius:7px;background:linear-gradient(150deg,#20120cdb,#3e2519bc);box-shadow:inset 0 3px 8px 2px #170704ab,0 1px 1px #deb07359;border:1px solid #230e06;
+  display:flex;align-items:center;justify-content:center;min-width:0;height:var(--tile);touch-action:pan-y}
+.copy[aria-pressed=true]{border:1px solid #ffcf72;background:radial-gradient(ellipse,#437374,#1a3d3b);box-shadow:0 0 5px #efb84f5e,inset 0 0 7px #180b03}
+.copy.vacant{opacity:.6;box-shadow:inset 0 4px 8px #1506029c}
+.copy img{width:74%;height:72%;filter:drop-shadow(0 3px 3px #1b0907);transform:translateY(-5%)}
+.copy .number{position:absolute;top:4px;left:5px;font:600 12px var(--heading);color:#ffdc98;text-shadow:0 1px 3px #080400}
+.copy .drops{position:absolute;right:5px;top:6px;display:grid;gap:4px}
+.copy .drops i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 4px currentColor}
+.bars{position:absolute;bottom:6px;left:9%;width:82%;display:flex;gap:3px}
+.bars i{height:3px;flex:1;background:linear-gradient(to right,currentColor var(--level),#0a0605 var(--level));border-radius:3px}
+#inspect{display:flex;align-items:center;justify-content:space-between;gap:5px;flex:none;margin-top:9px;padding:10px;background:#170c09b8;border:1px solid #9d6e4061;border-radius:8px}
+#itemInfo{display:grid;gap:2px;line-height:1.12;font-size:clamp(15px,2.06dvh,19px)}
+#itemInfo b{font-size:1.25em;color:#ffda8e}
+#itemInfo small{font-size:1em;color:#97e7d7}
+#moveCopy{min-height:45px;flex:none;color:#ffe4aa;background:linear-gradient(#285455,#112c2c);border-radius:8px;border:1px solid #bc945c;box-shadow:inset 0 0 0 2px #142521,0 3px 4px #1f0d0b;padding:6px 12px;font:600 clamp(16px,2.1dvh,22px) Garamond}
+#drawerHint{font-size:clamp(15px,2.1dvh,19px);color:#edd2a9;margin:9px 0 0;text-align:center}
+@media(max-width:420px){
+ .draw span{margin:0 7% 4px 3%}
+ .draw{font-size:clamp(15px,4.34vw,18px)}
+ .draw strong{font-size:.9em}
+ #game .gem{max-height:13vw}
+ .handle:before,.handle:after{width:10vw}
+}
+@media(max-height:680px) and (orientation:portrait){
+ #controls{top:66%}
+ #advice{min-height:0}
+ .draw{height:42px}
+ #game #tip{font-size:15px}
+}
+@media(max-height:590px) and (orientation:landscape){
+ #controls{top:65%;bottom:1%;gap:5px;right:0;left:0}
+ #essences{width:52%}
+ #focusName{font-size:17px}
+ .draw{height:40px}
+ #handle{inset:auto auto max(5%,env(safe-area-inset-bottom)) max(1.5%,env(safe-area-inset-left));width:19%;border-radius:10px;padding:0;font-size:14px}
+ #handle:before,#handle:after,#handle .up,#handle svg{display:none}
+ #advice{min-height:0}
+ #line,#tip{font-size:15px}
+ #drawerTitle{margin:1px}
+ #drawerTop{padding:5px 0}
+ #inventory .close{top:0}
+ #inventory .cabinet{padding-bottom:5px}
+ #drawerHint{font-size:14px;margin-top:4px}
+ #inspect{margin-top:3px;padding:4px 10px}
+}
+@media (prefers-reduced-motion:reduce){#inventory[open]{animation:none}}
+#inventory.fits #inStock button{touch-action:none;cursor:grab}
+#inventory.lifting{overflow:visible;border-color:transparent;background:none;box-shadow:none;animation:none}
+#inventory.lifting::backdrop{background:none;backdrop-filter:none}
+#inventory.lifting .cabinet{opacity:0}
+#carry{pointer-events:none;position:fixed;top:0;left:0;z-index:100;text-align:center;filter:drop-shadow(0 5px 6px #120703ad)}
+#carry img{display:block;width:83px;height:83px;margin:auto}
+#carry b{display:block;white-space:nowrap;color:#fff3c7;background:#142b2e;border:1px solid #deb46d;border-radius:16px;padding:3px 11px}
+#game .reservoir span{max-width:min(20vw,15.6dvh);font-variant-numeric:lining-nums}
+@media(max-width:470px),(max-height:630px){
+  #game .reservoir.full span{flex-direction:column;gap:0;top:75%;line-height:1;min-width:54px;font-size:13px;padding:3px}
+  #game .reservoir.full span b{font-size:14px}
+}
+@media(max-height:490px) and (orientation:landscape){
+  #game .reservoir span{font-size:12px;top:84%}
+  #game .reservoir.full span{top:70%;font-size:12px}
+  #game header{--top:0px;height:39px}
+  #game header h1{font-size:22px}
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b0f0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>2D · Essence · The Alchemist’s Workbench</title>
+<link rel="icon" href="art/candle.webp">
+<link rel="preload" href="fonts/cinzel-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="game.js"></script>
+</head>
+<body>
+<main id="game" aria-label="Essence workbench">
+  <header>
+    <button id="journal" title="Journal and how to play" aria-label="Journal and how to play">
+      <svg viewBox="0 0 32 32"><path d="M16 8C12 4 6 5 2 6v20c5-1 9-1 14 2 5-3 9-3 14-2V6c-4-1-10-2-14 2v20"/>
+      <path d="M6 11q4-1 7 1m-7 4q4-1 7 1m-7 4q4-1 7 1"/><path d="M23 10q.5 5 4 6-3.5 1-4 6-.5-5-4-6 3.5-1 4-6Z" fill="currentColor" stroke="none"/></svg>
+      <span>Journal</span>
+    </button>
+    <h1><b class="wing"></b><span>Essence</span><b class="wing"></b></h1>
+    <div class="tools">
+      <button id="sound" aria-label="Mute sound" title="Sound" class="round">
+        <svg viewBox="0 0 28 28"><path d="M3 10h5l6-5v18l-6-5H3Z"/><path id="waves" d="M18 9q5 5 0 10m3-13q8 8 0 16"/><path id="mute" d="m19 11 6 6m-6 0 6-6"/></svg>
+      </button>
+      <button id="reset" aria-label="Reset workbench" title="Reset workbench" class="round">
+        <svg viewBox="0 0 28 28"><path d="M6 10a9 9 0 1 1-.6 7M5 4v7h7"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="stage">
+    <div id="wheel">
+      <img class="dial" src="art/dial.webp" alt="" draggable="false">
+      <div id="halo"></div>
+      <svg class="progress" viewBox="0 0 100 100">
+        <circle id="track" cx="50" cy="50" r="38"/>
+        <circle id="arc" cx="50" cy="50" r="38" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 50 50)"/>
+      </svg>
+      <button id="hero" aria-label="Draw essence from Candle">
+        <div class="shadow"></div>
+        <div id="model"><img id="object" alt="" src="art/candle.webp" draggable="false"><div id="shine"></div></div>
+      </button>
+      <div id="name">Candle</div>
+      <div id="orbs"></div>
+    </div>
+  </div>
+  <div id="prompt" role="status" aria-live="polite"><div id="line"></div><div id="tip"></div></div>
+  <section id="shelf" aria-label="Objects"></section>
+  <canvas id="fx" aria-hidden="true"></canvas>
+</main>
+<dialog id="book" aria-labelledby="bookTitle">
+  <div class="inner">
+    <button class="close" aria-label="Close journal">×</button>
+    <h2 id="bookTitle">Journal</h2>
+    <div class="tabs">
+      <button id="guide">How to play</button><button id="notes">Discoveries</button>
+    </div>
+    <div id="pages"></div>
+  </div>
+</dialog>
+<dialog id="restart" aria-labelledby="question">
+  <div class="inner">
+    <h2 id="question">Reset workbench?</h2>
+    <p>Clear all infusions and bring back the original five objects. Your journal will keep its discoveries.</p>
+    <div class="actions"><button class="close">Cancel</button><button id="confirm">Reset</button></div>
+  </div>
+</dialog>
+</body></html>

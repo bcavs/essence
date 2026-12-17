@@ -1,0 +1,64 @@
+/* The camera and its overlay share one viewport, including while Safari's bars move. */
+#game{position:relative;display:block;padding:0;background:#29150e;isolation:isolate;--head:clamp(54px,9vh,92px)}
+#game:before,#game:after{display:none}
+.room,.vignette,#world,#field{position:absolute;inset:0;pointer-events:none}
+.room{inset:-7px -10% auto;height:36%;background:center 61% /cover no-repeat url(art/room.webp);filter:blur(3.2px) saturate(.96) brightness(.83)}
+#world{width:100%;height:100%;touch-action:none}
+.vignette{background:radial-gradient(ellipse 73% 72% at 50% 45%,transparent 45%,#1b0c0936 76%,#10060582 99%),linear-gradient(to bottom,#110907b8,transparent 21%,transparent 62%,#1908053d 72%,#190b09d4 100%)}
+#game header{position:absolute;inset:var(--top) 0 auto;z-index:7;pointer-events:none;top:var(--top);padding:0 max(2.4vw,env(safe-area-inset-right)) 0 max(2.4vw,env(safe-area-inset-left))}
+#game header button{pointer-events:auto;touch-action:manipulation}
+h1{font-size:clamp(32px,6.65vh,78px);filter:drop-shadow(0 2px 2px #210900) drop-shadow(0 0 12px #160a04ee)}
+#field{z-index:4}
+.pick{position:absolute;border:0;top:0;left:0;background:none;pointer-events:auto;touch-action:none;border-radius:50%;width:2px;height:2px;cursor:pointer}
+.pick[aria-pressed=true]{cursor:grab}
+.pick:after{display:none;content:attr(data-label);position:absolute;left:50%;top:96%;transform:translate(-50%);width:max-content;border-radius:6px;color:#ffefbe;background:#25170eec;padding:3px 10px;box-shadow:0 2px 6px #2b110646;border:1px solid #a57d41;font-size:clamp(16px,2.2vh,23px);font-weight:600;pointer-events:none}
+.pick.hot:after,.pick:focus-visible:after{display:block}
+@media(hover:hover){#game:not(.dragging) .pick:not([aria-pressed=true]):hover:after{display:block}}
+#meter{position:absolute;left:50%;top:24.1%;transform:translate(-50%,-50%);pointer-events:none;z-index:4;background:linear-gradient(#173233f2,#071d20f2);border:1px solid var(--magic);box-shadow:0 4px 10px #14050188;min-width:74px;text-align:center;font:600 clamp(19px,3.3vh,32px) Garamond;color:#ffefd1;border-radius:26px;padding:3px 13px}
+#controls{position:absolute;left:0;right:0;bottom:max(1.8%,env(safe-area-inset-bottom));height:calc(27% - env(safe-area-inset-bottom) * .68);pointer-events:none;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;text-shadow:0 2px 3px #220800,0 0 10px #200901}
+#focusName{display:flex;gap:.48em;align-items:center;margin:0;font:600 clamp(23px,4vh,46px)/1.14 var(--heading);font-variant:small-caps;color:#fff1c9;letter-spacing:.044em}
+#focusName .wing{width:2.5em}
+#essences{display:flex;gap:clamp(11px,2.2vw,22px);width:min(93%,60vh,658px);align-items:center;justify-content:center}
+.draw{flex:1;position:relative;touch-action:none;pointer-events:auto;display:flex;align-items:center;gap:6%;height:clamp(48px,7.7vh,84px);border-radius:999px;cursor:grab;padding:0 2px;background:linear-gradient(174deg,#ffdc8a 0%,#a06230 42%,#ffdb84 68%,#905021);box-shadow:0 3px 1px #713d18,0 4px 0 1px #160908,0 6px 9px #15060170;font-size:clamp(18px,min(5.45vw,3.13vh),33px);font-weight:600;text-shadow:0 2px 2px #0007}
+.draw:before{content:'';position:absolute;inset:2px;border-radius:999px;background:linear-gradient(#28555a,#13383b 47%,#0d3032 51%,#0d252c);box-shadow:inset 0 0 0 2px #271608,inset 0 0 0 3px #d9be785c,inset 0 4px 7px #00131a9c}
+.draw span{position:relative;flex:1;text-align:center;margin-right:9%;line-height:1}
+.gem{position:relative;height:100%;aspect-ratio:1;flex:0 0 auto;display:grid;place-items:center;isolation:isolate;border-radius:100%;background:conic-gradient(#fff3b2,#ac7032,#fbd47c,#6a3519,#ba7e36,#f8df8d,#905625,#ffedaa);box-shadow:0 1px 3px #1a0b05}
+.gem:before{content:'';position:absolute;inset:6%;border-radius:50%;background:radial-gradient(ellipse at 50% 110%,var(--accent),transparent 43%),radial-gradient(closest-side,var(--deep),#130d19 125%);box-shadow:inset 0 0 0 2px #402310,inset 0 0 5px var(--accent)}
+.gem svg{width:56%;height:56%;position:absolute;top:22%;left:22%;stroke:var(--accent);color:var(--accent);filter:drop-shadow(0 0 4px var(--accent))}
+.draw.active,.draw:hover{box-shadow:0 0 0 1px #feefc4,0 0 15px var(--accent),0 4px 4px #140704}
+.draw.active{cursor:grabbing}
+.draw.active:before{background:linear-gradient(#255555,#163438);box-shadow:inset 0 0 0 2px #291809,inset 0 0 10px var(--accent)}
+.draw.active svg{color:white;stroke:white}
+#advice{font-weight:400;width:98%;display:flex;flex-direction:column;gap:3px;line-height:1.14;align-items:center}
+#line{color:#ffefcd;font-size:clamp(18px,min(5vw,2.8vh),30px);font-weight:600}
+#tip{color:#ebd0aa;font-size:clamp(16px,min(4.4vw,2.35vh),24px)}
+#fx{pointer-events:none}
+@media(max-width:760px){
+  h1{font-size:clamp(26px,7.8vw,40px);letter-spacing:.07em;left:45%}
+  .room{background-position:32% 55%;filter:blur(2px) brightness(.8)}
+  #focusName{font-size:clamp(23px,3.6vh,33px)}
+  .draw{height:clamp(46px,7.3vh,65px);gap:1%}
+  .draw span{margin-right:6%}
+  .pick:after{top:88%}
+}
+@media(max-width:365px){
+  .draw{font-size:17px}
+  .draw span{margin-right:4%}
+  .gem{max-height:48px}
+  #tip{font-size:15px}
+  #line{font-size:17px}
+}
+@media(max-height:590px) and (orientation:landscape){
+  #game{--top:max(3px,env(safe-area-inset-top));--head:43px}
+  #game header{height:43px}h1{left:50%;font-size:29px}
+  #focusName{font-size:21px;position:absolute;bottom:4px;left:4%;max-width:17%}
+  #focusName .wing{display:none}
+  #controls{height:27%;bottom:2%;gap:7px;justify-content:center}
+  #essences{width:48%;gap:14px}
+  .draw{font-size:17px;height:40px}
+  #advice{width:60%}
+  #tip{font-size:15px}#line{font-size:17px}
+  .pick:after{font-size:14px}
+}
+@media(min-aspect-ratio:3/4){#meter{top:17%}}
+@media(max-height:590px) and (orientation:landscape){#meter{top:20%}}

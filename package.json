@@ -1,0 +1,14 @@
+{
+  "name": "essence-workshop",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bundle": "node scripts/bundle.mjs",
+    "test": "node --test tests/*.mjs",
+    "verify": "npm run bundle && npm test"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
