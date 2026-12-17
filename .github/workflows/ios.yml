@@ -1,0 +1,27 @@
+name: iPhone app
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify the game and the bundled resources
+        run: |
+          npm ci
+          npm run verify
+          git diff --exit-code -- Essence/Game
+      - name: Build the iPhone simulator app
+        run: scripts/build-simulator.sh
