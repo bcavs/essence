@@ -8,6 +8,8 @@ const $=id=>document.getElementById(id)
 const game=$('game')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 
+import {shopCounter} from './shop.js'
+import {shopState,restock,pourLimit} from './orders.js'
 import {inventory} from './drawer.js'
 import {kind,name,native,isTank,TANK,SAVE,restore,activeRecipe,units,quote,transfer,fresh,validate} from './stock.js'
 
@@ -19,8 +21,9 @@ export function play(world,renderer){
   let width,height,gesture=null,draw=null,finished=-1,points=[],last=0,elapsed=0
   world.load(isApp() ? (validate(snapshot?.workshop) ? snapshot.workshop : fresh()) : restore())
   const state=()=>world.state
+  state().shop=shopState(state().shop)
   const current=()=>world.current
-  const available=i=>isTank(i)||world.slots[i]>=0
+  const available=i=>isTank(i)?i<TANK+state().tanks.length:world.slots[i]>=0
 
   try{
     const saved=isApp() ? snapshot?.journal || {} : JSON.parse(localStorage.getItem(journalKey)||'{}')
@@ -36,7 +39,7 @@ export function play(world,renderer){
     }catch{ $('storedCount').textContent='!'; $('handle').title='Storage unavailable in this browser' }
   }
 
-  const hits=Array.from({length:TANK+3},(_,i)=>{
+  const hits=Array.from({length:TANK+4},(_,i)=>{
     const btn=document.createElement('button')
     btn.className=isTank(i)?'reservoir':'pick'
     btn.dataset.item=i
@@ -56,6 +59,19 @@ export function play(world,renderer){
     if(gesture)return false
     cancel()
     return true
+  })
+
+  const counter=shopCounter(state,()=>{
+    if(gesture)return false
+    cancel()
+    return true
+  },event=>{
+    if(event==='tank'){
+      world.load(state())
+      render(0)
+    }
+    refresh()
+    save()
   })
 
   function resize(){
@@ -153,6 +169,8 @@ export function play(world,renderer){
       }
     })
     drawer.count()
+    game.classList.toggle('four',state().tanks.length===4)
+    counter.update()
     describe()
   }
 
@@ -168,7 +186,8 @@ export function play(world,renderer){
     refresh();save()
   }
   function halt(){
-    game.classList.remove('dragging')
+    game.classList.remove('dragging','measuring')
+    $('measures').hidden=true
     fx.drag=world.drag=draw=null
     hits.forEach(h=>h.classList.remove('hot','armed','bad'))
     for(const btn of $('essences').children)btn.classList.remove('active')
@@ -183,14 +202,26 @@ export function play(world,renderer){
     cancel();added=!added;audio.pick(1);refresh()
   }
   function amount(){
-    // Turning the dial increases the amount drawn from a solid. Tanks pour
-    // their contents in one motion and always retain any overflow.
     const limit=units(state(),draw.from,draw.id)
-    return isTank(draw.from)?limit:Math.min(limit,strength(draw.charge))
+    return Math.min(limit,isTank(draw.from)?pourLimit(state()):strength(draw.charge))
+  }
+  $('measures').onclick=e=>{
+    const button=e.target.closest('[data-dose]')
+    if(!button||gesture||!isTank(draw?.from)||!state().shop.valve)return
+    state().shop.dose=Number(button.dataset.dose)
+    audio.pick(0);save();feedback()
   }
   function feedback(){
     const {from,target,id}=draw
     const pouring=isTank(from),request=amount()
+    const measuring=pouring&&state().shop.valve
+    game.classList.toggle('measuring',measuring)
+    $('measures').hidden=!measuring
+    if(measuring){
+      for(const btn of $('measures').querySelectorAll('button')){
+        btn.setAttribute('aria-pressed',String(+btn.dataset.dose===state().shop.dose))
+      }
+    }
     const q=target<0?null:quote(state(),from,target,id,request)
     const qty=q?.amount??request
     world.drag={from,id,power:qty/100,target:q?.error?-1:target}
@@ -203,7 +234,7 @@ export function play(world,renderer){
     $('focus').textContent=essence+' · '+qty
     if(q?.error)return message(q.error,'Choose another target or tap the source.')
     if(target>=0)return message('Release to move '+qty+' to '+name(target)+'.',qty<request?'The excess stays at the source.':isTank(target)?'Store this essence for later.':'Infuse this object.')
-    if(pouring)return message('Pour into an object or matching tank.','Tap the same tank to cancel.')
+    if(pouring)return message(measuring?'Choose a dose, then tap a target.':'Pour into an object or matching tank.','Tap the same tank to cancel.')
     const remaining=units(state(),from,id)-qty
     message(remaining?'Circle the dial to draw more.':'All available '+essence+' gathered.',
       gesture?'Release on an object or tank.':'Tap a target or the source to cancel.')
@@ -330,7 +361,7 @@ export function play(world,renderer){
     }
   }
   game.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0||gesture||e.target.closest('header,#handle,#flip'))return
+    if(!e.isPrimary||e.button!==0||gesture||e.target.closest('header,#handle,#shopBell,#flip,#measures'))return
     e.preventDefault()
     const start={x:e.clientX,y:e.clientY}
     const orb=e.target.closest('.draw'),tankBtn=e.target.closest('.reservoir')
@@ -403,7 +434,8 @@ $('reset').onclick=()=>{
   audio.flip();$('restart').showModal()
 }
 $('confirm').onclick=()=>{
-  halt();world.reset();fx.effect=null;finished=-1;added=false;save()
+  const refill=restock(state())
+  halt();world.reset();world.load(refill);fx.effect=null;finished=-1;added=false;save()
   $('restart').close();refresh();audio.flip()
 }
 document.querySelectorAll('#book,#restart').forEach(dialog=>{
@@ -427,6 +459,8 @@ function journal(notes){
     '<section><b>Undiscovered</b>'+r.hint+'</section>').join('')
   }else{
     pages.innerHTML=`
+    <section><b>Run the charm shop</b>Tap Shop to meet four customers each day. Use the arrows to switch orders. Match all the requested properties on one object on the bench. A plus means at least that much. A tick means you’ve met that part.</section>
+    <section><b>Make a sale</b>When the shop bell glows, tap Shop and seal the charm. You sell a wax imprint and keep the original. Earn tips for special requests. Spend your coins in Upgrades on a valve for measured pours or a fourth tank.</section>
     <section><b>Draw an essence</b>Tap an object to centre it. Drag one of its essences to any empty tank or another object. You can also tap the essence, then the target. Tap the source to cancel.</section>
     <section><b>Control how much you take</b>Each copy starts with 100 units of both properties. A straight pull takes up to 35. Circle the dial to take more, up to the amount left. Lift to pause. With a keyboard, use the right arrow to increase a draw.</section>
     <section><b>Save it for later</b>Each glass tank holds 100 units of one essence. Drag from a filled tank onto an object to pour, or tap both in turn. Anything that won’t fit stays in the tank.</section>
@@ -446,6 +480,7 @@ $('notes').onclick=()=>journal(true)
 $('guide').onclick=()=>journal(false)
 
   refresh()
+  if(!state().shop.seen&&current()>=0)message('Mara is waiting at the counter.','Tap Shop to see her request.')
   resize()
   new ResizeObserver(resize).observe(game)
   requestAnimationFrame(loop)

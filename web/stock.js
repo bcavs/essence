@@ -63,7 +63,7 @@ export function activeRecipe(s,i,latest){
 // All transfers use a quote first. Reject mixed tanks or a third infusion
 // before mutating either side. Any surplus stays at the source.
 export function quote(s,from,to,id,want){
-  if(![from,to].every(i=>Number.isInteger(i)&&i>=0&&i<TANK+3)||!Number.isInteger(id)||!essences[id])return {error:'Choose a valid target.'}
+  if(![from,to].every(i=>Number.isInteger(i)&&i>=0&&i<TANK+s.tanks.length)||!Number.isInteger(id)||!essences[id])return {error:'Choose a valid target.'}
   if(from===to)return {error:'Choose a different destination.'}
   if(!isTank(from)&&!(s.slots[from]>=0)||!isTank(to)&&!(s.slots[to]>=0))return {error:'Place the object on the bench first.'}
   const available=units(s,from,id)
@@ -104,7 +104,7 @@ export function transfer(s,from,to,id,want){
 }
 
 export function validate(s){
-  if(!s||![s.slots,s.objects,s.tanks].every(Array.isArray)||s.version!==3||s.slots?.length!==COUNT||s.objects?.length!==COUNT||s.tanks?.length!==3)return false
+  if(!s||![s.slots,s.objects,s.tanks].every(Array.isArray)||s.version!==3||s.slots?.length!==COUNT||s.objects?.length!==COUNT||![3,4].includes(s.tanks.length))return false
   const seats=s.slots.filter(x=>x!==-1)
   if(!seats.every(n=>Number.isInteger(n)&&n>=0&&n<5)||new Set(seats).size!==seats.length||(seats.length&&!seats.includes(PAD)))return false
   const level=x=>Number.isInteger(x)&&x>=0&&x<=100
@@ -114,7 +114,7 @@ export function validate(s){
     o.layers.every(l=>valid(l)&&!native(i).includes(l.id))&&new Set(o.layers.map(l=>l.id)).size===o.layers.length))return false
   return essences.every(({id})=>{
     let sum=0
-    for(let i=0;i<COUNT+3;i++)sum+=units(s,i,id)
+    for(let i=0;i<COUNT+s.tanks.length;i++)sum+=units(s,i,id)
     return sum===100*COPIES
   })
 }

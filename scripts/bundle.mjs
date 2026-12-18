@@ -15,7 +15,7 @@ for(const file of (await readdir('web/art')).sort()){
 }
 
 // CSS and Three.js share the same artwork. Only include a given image once.
-let css=(await Promise.all(['style.css','atelier.css','storage.css'].map(text))).join('\n')
+let css=(await Promise.all(['style.css','atelier.css','storage.css','shop.css'].map(text))).join('\n')
 css=css.replaceAll('url(art/desk.webp)','none')
 for(const match of css.matchAll(/url\(fonts\/([\w-]+\.woff2)\)/g)){
   css=css.replace(match[0],'url('+await dataURL('fonts/'+match[1],'font/woff2')+')')

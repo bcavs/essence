@@ -52,6 +52,25 @@ function shadow(parent,map){
   return horizontal(parent,new T.PlaneGeometry(1,1),material,0,.008,0)
 }
 
+// The added vessel carries an enamel maker's mark on its collar. Leave
+// the stopper and glass free to show the colour of the current essence.
+function fitCrest(group){
+  const enamel=lambert(0x342660,.23,.29)
+  const trim=lambert(0xffda83,.33,.21)
+  trim.emissive.setHex(0x6b3a08)
+  const mount=add(group,new T.OctahedronGeometry(.16),enamel,0,1.297,.449)
+  mount.scale.set(.86,1,.36)
+  const star=new T.Shape()
+  for(let i=0;i<8;i++){
+    const r=i%2?.043:.116,a=i*PI/4
+    if(!i)star.moveTo(0,r)
+    else star.lineTo(r*.8*sin(a),r*cos(a))
+  }
+  star.closePath()
+  add(group,new T.ShapeGeometry(star),trim,0,1.297,.51)
+  horizontal(group,new T.TorusGeometry(.253,.022,6,32),trim,0,1.382,0)
+}
+
 function apparatus(scene,[oak,leather],soft){
   const wood=lambert(0xdcbca0,.015,.69)
   wood.map=oak;wood.bumpMap=oak;wood.bumpScale=.035
@@ -176,13 +195,8 @@ export class Workshop{
     this.surface=apparatus(scene,maps,map)
     this.sides=furnishings(scene,map)
     this.objects=[]
-    this.tanks=Array.from({length:3},(_,i)=>{
-      const group=makeTank(),shade=shadow(scene,map)
-      group.name='Tank '+(i+1)
-      scene.add(group)
-      return {group,shade,fill:0}
-    })
-    // A brass-edged walnut stand connects the three reservoirs.
+    this.vessels=[]
+    // A brass-edged walnut stand connects the reservoirs.
     this.plinth=add(scene,new T.BoxGeometry(1,.145,1),ebony)
     this.plinth.receiveShadow=this.plinth.castShadow=true
     this.lip=add(scene,new T.BoxGeometry(1,.029,.04),brass)
@@ -265,6 +279,18 @@ export class Workshop{
   load(state){
     this.state=state
     this.drag=null;this.travel=null
+    // Retain meshes between saves, but render and project only owned tanks.
+    while(this.vessels.length<state.tanks.length){
+      const group=makeTank(),shade=shadow(this.scene,this.map)
+      group.name='Tank '+(this.vessels.length+1)
+      if(this.vessels.length===3)fitCrest(group)
+      this.scene.add(group)
+      this.vessels.push({group,shade,fill:0})
+    }
+    this.tanks=this.vessels.slice(0,state.tanks.length)
+    this.vessels.forEach(({group,shade},i)=>{
+      group.visible=shade.visible=i<this.tanks.length
+    })
     for(const i of placed(state))this.objects[i]??=this.makeCopy(i)
     this.objects.forEach((o,i)=>{
       o.root.visible=o.shadow.visible=this.slots[i]>=0
@@ -310,28 +336,34 @@ export class Workshop{
     desk.material.map.offset.set(.5-17/13,.16)
     edge.position.set(0,.038,back);band.position.set(0,.132,back+.055)
     const reach=Math.min(w*.323,h*.344)
-    const tankWidth=Math.min(w*.142,h*.078)
-    const gap=Math.min(w*.211,h*.166)
-    const tankY=h*(wide?.187:.197)
+    const count=this.tanks.length,extended=count===4,tall=h>2*w
+    const tankWidth=extended?Math.min(w*.113,h*.062):Math.min(w*.142,h*.078)
+    // Keep room for four separate touch targets and the longest nameplate.
+    const gap=extended?Math.min(w*.195,Math.max(68,h*.15)):Math.min(w*.211,h*.166)
+    const tankY=extended ? h*(tall || h<350 ? .22 : .204) : h*(wide?.187:.197)
     const seat=planeAt(w*.5,tankY,0)
     // Account for perspective when sizing the vessel platform.
     const scale=tankWidth*(1-seat.z*cos(this.pitch)/this.distance)/unit
     const tankPos=planeAt(w*.5,tankY,.165+scale*.76)
     const spacing=gap*(1-tankPos.z*cos(this.pitch)/this.distance)/unit
     this.tanks.forEach(({group,shade},n)=>{
-      group.position.set((n-1)*spacing,.165,tankPos.z)
+      group.position.set((n-(count-1)/2)*spacing,.165,tankPos.z)
       group.scale.setScalar(scale)
       shade.position.copy(group.position)
       shade.scale.setScalar(scale*1.62)
     })
-    const length=spacing*2+scale*1.47
+    const length=spacing*(count-1)+scale*1.47
     this.plinth.position.set(0,.086,tankPos.z)
     this.plinth.scale.set(length,1,scale*1.38)
     this.lip.position.set(0,.116,tankPos.z+scale*.69)
     this.lip.scale.set(length,1,1)
-    this.stations=[[-1,.349],[0,.5],[1,.348],[-1,.591],[1,.578]].map(([side,sy],i)=>{
+    // Keep the back pair of objects clear of the outside nameplates.
+    const rear=tall ? .377 : wide ? .39 : .412
+    const rearReach=extended ? Math.min(w*.329,h*(h<360 ? .493 : .445)) : reach
+    this.stations=[[-1,extended?rear:.349],[0,.5],[1,extended?rear:.348],[-1,.591],[1,.578]].map(([side,sy],i)=>{
       if(i===1)return vec(0,.095,0)
-      const p=planeAt(w/2+reach*side,sy*h,[.67,0,.39,.19,.5][i])
+      const span=i===0||i===2 ? rearReach : reach
+      const p=planeAt(w/2+span*side,sy*h,[.67,0,.39,.19,.5][i])
       p.y=.003;return p
     })
     const {a,b}=this.sides

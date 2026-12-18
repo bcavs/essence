@@ -1,8 +1,18 @@
-# Essence for iPhone
+# Essence 0.4 for iPhone
 
 <img src="Essence/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="A crystal drop suspended in a brass dial" width="108">
 
-A one-finger alchemy workshop. Draw Weight out of a stone and watch it lift off the table. Store it in a glass tank, then pour it into a feather. Each of the 15 objects keeps its own history, even when you put it back in the drawer.
+A one-finger alchemy workshop and charm shop. Draw Weight out of a stone and watch it lift off the table. Pour that Weight into a feather and you might have just the quill a courier needs on a windy road.
+
+<img src="docs/workbench.png" width="234" alt="The workbench with three tanks, five objects and the shop bell"> <img src="docs/night-crossing.png" width="234" alt="Mara requests a piece of glowing ice to guide her ferry at night">
+
+## Your first sale
+
+Tap **Shop** to meet Mara, the ferry keeper. Her **Night crossing** order needs a piece of ice with at least 35 Light and 35 Cold. On a fresh bench, tap **Candle → Light → Ice**. The bell glows when a charm is ready. Tap **Shop → Seal & sell** to press the magic into wax for 8 coins. The ice and all its properties stay on your bench. Give the ice 70 Light before sealing to earn a 3-coin tip.
+
+- Use the arrows to visit the four customers in any order. Each customer pays once per day. Serve all four to start the next day. The first three days have 12 distinct requests. After that, the customers return with tougher versions.
+- Match every requirement on a single object on the bench. If you have several copies out, the shop checks each and shows the best match. Use **Show a hint** if you get stuck.
+- In **Shop → Upgrades**, buy the **Brass valve** for 8 coins to pour 10 units, 35 units or everything from a tank. A **Fourth tank** costs 26 coins and holds another 100 units.
 
 ## Run on your iPhone
 
@@ -16,18 +26,18 @@ For the simulator, choose an iPhone simulator and press **⌘R**. The project in
 
 Push to `main` to start **Personal TestFlight** in Xcode Cloud. It archives the **Essence** scheme, assigns a build number and sends successful builds to the **Personal Testing** group for **Essence: Alchemy Workshop**. Follow the build in **App Store Connect → Xcode Cloud**.
 
-## Playing version 0.3
+## Working at the bench
 
 - Tap an object to bring it to the dial. Drag an essence to another object or an empty tank. A direct pull moves up to 35 units. Circle the dial first to draw more, up to 100.
 - Tap a filled tank, then an object to pour. Each tank holds one essence. Excess stays at the source.
 - Swipe up on **Inventory** to inspect, stow or swap individual copies. The bars show the two native properties. Dots mark extra infusions.
-- Open **Journal** for discoveries and the guide. Restocking resets objects and tanks and keeps discoveries.
+- Open **Journal** for discoveries and the guide. Restocking resets objects and empties tanks. You keep your discoveries, shop progress, coins and upgrades.
 
 ## How the app works
 
 SwiftUI hosts the original Three.js workbench in a WKWebView. Its textures, fonts, scripts and sounds run locally. WebGL 2 draws the scene, with an illustrated fallback if hardware graphics are unavailable. The app accepts only its bundled page. It has no server, sign-in, analytics or network dependency.
 
-The game sends a snapshot to Swift after each completed action. The app writes it atomically to Application Support and restores it at launch. The iPhone app and the Safari version have separate saves. Deleting the app can remove local progress.
+The game sends a snapshot to Swift after each completed action. The app writes it atomically to Application Support and restores it at launch. An existing 0.3 workshop opens on the first shop day with its objects, tanks and journal intact. The iPhone app and the Safari version have separate saves. Deleting the app can remove local progress.
 
 ## Development
 

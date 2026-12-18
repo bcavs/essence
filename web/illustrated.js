@@ -61,6 +61,19 @@ export function illustrate(world,canvas){
     for(let k=-3;k<=3;k++)c.fillRect(.48,k*.15,k%2?.12:.225,.023)
     brass(-.59,.98,.125);brass(-.797,.56,.078)
     oval(0,-.876,.25,.106,tone?.color||'#69b0ae')
+    if(n===3){
+      c.fillStyle='#342660'
+      c.beginPath()
+      c.moveTo(0,-.81);c.lineTo(.28,-.61);c.lineTo(0,-.41);c.lineTo(-.28,-.61)
+      c.fill()
+      c.fillStyle='#ffe59d'
+      c.beginPath()
+      for(let i=0;i<8;i++){
+        const r=i%2?.06:.18,a=i*tau/8
+        c.lineTo(Math.sin(a)*r,-.61+Math.cos(a)*r*.8)
+      }
+      c.fill()
+    }
     c.restore()
   }
   function render(){
@@ -72,7 +85,7 @@ export function illustrate(world,canvas){
     c.fillStyle='#2c110952';c.fillRect(0,edge,w,h-edge)
     c.fillStyle='#3e210f';c.fillRect(0,edge-8,w,13)
     c.fillStyle='#c08443';c.fillRect(0,edge-5,w,2)
-    const tanks=[0,1,2].map(i=>world.locate(15+i)),first=tanks[0],last=tanks[2]
+    const tanks=world.state.tanks.map((_,i)=>world.locateTank(i)),first=tanks[0],last=tanks.at(-1)
     const ledge=first.y+first.ry*.77
     c.fillStyle='#331607';c.fillRect(first.x-first.r*1.35,ledge,last.x-first.x+first.r*2.7,u*.17)
     c.fillStyle='#e6ae60';c.fillRect(first.x-first.r*1.35,ledge,last.x-first.x+first.r*2.7,2)

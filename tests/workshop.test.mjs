@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from '../web/vendor/three.module.js'
-import {transfer,TANK} from '../web/stock.js'
+import {fresh,transfer,TANK} from '../web/stock.js'
+import {newShop,buy,prices} from '../web/orders.js'
 import {Workshop} from '../web/workshop.js'
 
 // Exercise real geometry, camera and motion without a GPU. Texture calls are
@@ -17,6 +18,32 @@ function makeBench(){
   finally {delete globalThis.document;delete globalThis.Path2D}
 }
 const bench=makeBench()
+test('installing a fourth tank gives it a distinct, visible spot on the bench',()=>{
+  const stock=fresh()
+  stock.shop={...newShop(),coins:prices.tank}
+  bench.load(stock)
+  assert.equal(bench.tanks.length,3)
+  assert.ok(buy(stock,'tank'))
+  bench.load(stock)
+  assert.equal(bench.tanks.length,4)
+  transfer(stock,1,TANK+3,2,35)
+  for(const [width,height] of [[320,568],[390,844],[430,932],[852,393]]){
+    bench.layout(width,height)
+    bench.step(1,1)
+    let edge=0
+    for(let n=0;n<4;n++){
+      const {x,y,r,ry}=bench.locate(TANK+n)
+      assert.ok(x-r>edge&&x+r<width&&y-ry>0&&y+ry<height)
+      edge=x+r
+    }
+  }
+  const added=bench.tanks[3]
+  assert.ok(added.group.visible&&added.fill>0)
+  bench.reset()
+  assert.equal(bench.tanks.length,3)
+  assert.equal(added.group.visible,false)
+})
+
 test('all five models remain reachable from the camera across phone sizes and rotations',()=>{
   for(const [width,height] of [[320,568],[390,800],[430,932],[852,393],[1280,768]]){
     bench.layout(width,height)

@@ -129,7 +129,7 @@ struct GameView: UIViewRepresentable {
                 }
             case "transfer":
                 UIImpactFeedbackGenerator(style: .soft).impactOccurred()
-            case "discovery":
+            case "discovery", "sale", "upgrade":
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
             case "drawer":
                 UISelectionFeedbackGenerator().selectionChanged()

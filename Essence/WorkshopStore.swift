@@ -42,7 +42,8 @@ struct WorkshopStore {
               workshop["version"] as? Int == 3,
               (workshop["objects"] as? [Any])?.count == 15,
               (workshop["slots"] as? [Any])?.count == 15,
-              (workshop["tanks"] as? [Any])?.count == 3,
+              let tanks = workshop["tanks"] as? [Any],
+              (3...4).contains(tanks.count),
               json["journal"] is [String: Any] else { return false }
         return true
     }

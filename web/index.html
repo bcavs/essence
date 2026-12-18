@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b0f0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Essence 0.3 · The Living Workshop</title>
+<title>Essence 0.4 · The Charm Shop</title>
 <link rel="icon" href="art/candle.webp">
 <link rel="preload" href="fonts/cinzel-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="preload" as="image" href="art/room.webp">
 <link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="storage.css">
+<link rel="stylesheet" href="shop.css">
 <script type="module" src="start.js"></script>
 </head>
 <body>
@@ -44,13 +45,33 @@
       <button id="flip" hidden>Infusions</button>
     </div>
     <div id="essences"></div>
+    <div id="measures" hidden role="group" aria-label="Tank pour size">
+      <span>Pour</span>
+      <button data-dose="10">10</button><button data-dose="35">35</button><button data-dose="0">All</button>
+    </div>
     <div id="advice" role="status" aria-live="polite"><div id="line">Drawing the curtains…</div><div id="tip"></div></div>
   </section>
   <button id="handle" class="handle" aria-haspopup="dialog" aria-controls="inventory">
     <svg viewBox="0 0 28 24"><path d="M3 9l4-6h14l4 6v12H3zM3 9h22M11 13v2h6v-2"/></svg>
     <span>Inventory</span><b id="storedCount">10</b><svg class="up" viewBox="0 0 24 24"><path d="m5 16 7-7 7 7"/></svg>
   </button>
+  <button id="shopBell" class="handle" aria-haspopup="dialog" aria-controls="shop">
+    <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 24h26c-3-3-4-4-4-10a9 9 0 0 0-18 0c0 6-1 7-4 10Zm10 4q3 6 6 0M18 3V1M6 15l-1-2M12 14q0-4 4-5"/></svg>
+    <span class="bellText"><span>Shop <b class="money" id="purse">0</b></span><small id="errand"></small></span>
+  </button>
 </main>
+<dialog id="shop" aria-label="The charm shop">
+  <div class="shopHead">
+    <span id="shopDay"></span>
+    <strong class="money" id="balance"></strong>
+    <button id="shutShop" aria-label="Close shop">×</button>
+  </div>
+  <nav class="shopTabs" aria-label="Charm shop">
+    <button id="visits">Customers</button>
+    <button id="fittings">Upgrades</button>
+  </nav>
+  <div id="shopPaper"></div>
+</dialog>
 <dialog id="inventory" aria-labelledby="drawerTitle">
   <div class="cabinet">
     <div id="drawerTop">
@@ -84,7 +105,7 @@
 <dialog id="restart" aria-labelledby="question">
   <div class="inner">
     <h2 id="question">Restock workshop?</h2>
-    <p>Restore all 15 objects, clear their infusions and empty the three tanks. Your discoveries stay in the journal.</p>
+    <p>Restore all 15 objects, clear their infusions and empty your tanks. You keep discoveries, orders, coins and upgrades.</p>
     <div class="actions"><button class="close">Cancel</button><button id="confirm">Restock</button></div>
   </div>
 </dialog>

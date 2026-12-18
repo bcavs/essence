@@ -1,6 +1,7 @@
 // Keep every cue on the audio clock so drawing never blocks on sound.
 let ctx, bus, paper, enabled = true, step = 0, root = 0
 const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
+const pitchOf = note => 293.665 * 2 ** (scale[note] / 12)
 
 function unlock() {
   if (!enabled || ctx?.state === 'running') return
@@ -42,7 +43,7 @@ function play(source, start, level, duration, attack = 0.009) {
 
 function chime(note, level, duration, offset = 0) {
   if (!enabled || !bus || ctx.state === 'closed') return
-  const frequency = 293.665 * 2 ** (scale[note] / 12)
+  const frequency = pitchOf(note)
   const start = ctx.currentTime + offset
   // A soft fundamental with two short, slightly detuned glass partials.
   for (const [ratio, gain, decay] of [[1, 1, 1], [2.008, 0.28, 0.63], [4.13, 0.07, 0.31]]) {
@@ -140,5 +141,31 @@ export const audio = {
     if (!enabled || !bus || ctx.state === 'closed') return
     knock(ctx.currentTime, 198, 0.16)
     knock(ctx.currentTime + 0.043, 258, 0.037)
+  },
+  sale() {
+    if (!enabled || !bus || ctx.state === 'closed') return
+    const t = ctx.currentTime
+    // Press the seal into soft wax, then let the coins tumble apart.
+    knock(t, 151, 0.17)
+    bend(t + 0.035, 325, 182, 0.072, 0.14)
+    for (const [offset, note] of [[0.142, 8], [0.224, 7], [0.279, 10]]) {
+      const ring = pitchOf(note) * 2.63
+      bend(t + offset, ring, ring * 0.989, 0.022, 0.18)
+      chime(note, 0.075, note === 10 ? 0.82 : 0.41, offset)
+    }
+  },
+  upgrade() {
+    if (!enabled || !bus || ctx.state === 'closed') return
+    const t = ctx.currentTime
+    knock(t, 282, 0.10)
+    knock(t + 0.104, 212, 0.135)
+    chime(0, 0.13, 1.15, 0.128)
+    chime(2, 0.10, 1.02, 0.193)
+    chime(3, 0.093, 1.03, 0.258)
+    chime(5, 0.104, 1.23, 0.384)
+  },
+  shop() {
+    chime(7, 0.09, 1.05)
+    chime(5, 0.082, 1.32, 0.175)
   }
 }
