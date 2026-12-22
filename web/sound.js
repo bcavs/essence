@@ -137,6 +137,12 @@ export const audio = {
     }
     chime(7 - Math.round(f * 3), 0.085, 0.68, fill ? 0.155 : 0)
   },
+  step() {
+    if (!enabled || !bus || ctx.state === 'closed') return
+    const now = ctx.currentTime
+    rustle(now, .037, .15, .015, .36 + Math.random() * .08)
+    bend(now, 109, 47, .055, .15)
+  },
   place() {
     if (!enabled || !bus || ctx.state === 'closed') return
     knock(ctx.currentTime, 198, 0.16)

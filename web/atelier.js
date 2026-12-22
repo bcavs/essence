@@ -8,12 +8,14 @@ const $=id=>document.getElementById(id)
 const game=$('game')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 
+import {explore} from './explore.js'
 import {shopCounter} from './shop.js'
 import {shopState,restock,pourLimit} from './orders.js'
 import {inventory} from './drawer.js'
 import {kind,name,native,isTank,TANK,SAVE,restore,activeRecipe,units,quote,transfer,fresh,validate} from './stock.js'
 
 export function play(world,renderer){
+  let shopWalk
   const fx=new Motes($('fx'))
   fx.spatial=true
   const snapshot=readProgress()
@@ -75,6 +77,7 @@ export function play(world,renderer){
   })
 
   function resize(){
+    if(shopWalk?.active)return shopWalk.resize()
     width=game.clientWidth;height=game.clientHeight
     if(!width||!height)return
     const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(1800000/(width*height)))
@@ -85,6 +88,7 @@ export function play(world,renderer){
     render(0)
   }
   function render(dt){
+    if(shopWalk?.active)return shopWalk.paint(dt)
     world.step(elapsed,dt)
     renderer.render(world.scene,world.camera)
     points=hits.map((btn,i)=>{
@@ -103,7 +107,11 @@ export function play(world,renderer){
   }
   function loop(now){
     requestAnimationFrame(loop)
-    if(document.hidden || document.querySelector('dialog[open]'))return
+    if(document.hidden)return
+    if(document.querySelector('dialog[open]')){
+      if(shopWalk?.active&&$('shop').open)shopWalk.conversation()
+      return
+    }
     const diff=now-last
     if(diff<(gesture||world.travel?14:30))return
     const dt=Math.min(.062,diff/1000)
@@ -361,7 +369,7 @@ export function play(world,renderer){
     }
   }
   game.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0||gesture||e.target.closest('header,#handle,#shopBell,#flip,#measures'))return
+    if(!e.isPrimary||e.button!==0||gesture||e.target.closest('header,#explore,#handle,#shopBell,#flip,#measures'))return
     e.preventDefault()
     const start={x:e.clientX,y:e.clientY}
     const orb=e.target.closest('.draw'),tankBtn=e.target.closest('.reservoir')
@@ -459,7 +467,7 @@ function journal(notes){
     '<section><b>Undiscovered</b>'+r.hint+'</section>').join('')
   }else{
     pages.innerHTML=`
-    <section><b>Run the charm shop</b>Tap Shop to meet four customers each day. Use the arrows to switch orders. Match all the requested properties on one object on the bench. A plus means at least that much. A tick means you’ve met that part.</section>
+    <section><b>Run the charm shop</b>Walk up to the front counter or tap Shop to meet four customers each day. Use the arrows to switch orders. Match all the requested properties on one object on the bench. A plus means at least that much. A tick means you’ve met that part.</section>
     <section><b>Make a sale</b>When the shop bell glows, tap Shop and seal the charm. You sell a wax imprint and keep the original. Earn tips for special requests. Spend your coins in Upgrades on a valve for measured pours or a fourth tank.</section>
     <section><b>Draw an essence</b>Tap an object to centre it. Drag one of its essences to any empty tank or another object. You can also tap the essence, then the target. Tap the source to cancel.</section>
     <section><b>Control how much you take</b>Each copy starts with 100 units of both properties. A straight pull takes up to 35. Circle the dial to take more, up to the amount left. Lift to pause. With a keyboard, use the right arrow to increase a draw.</section>
@@ -467,6 +475,8 @@ function journal(notes){
     <section><b>Change an object</b>Taking Weight makes a stone float. Pour it back to bring the stone down. Objects keep their shape even when both properties run out.</section>
     <section><b>Discover reactions</b>Try Light on Ice. Each object has space for two extra properties. Tap Infusions to draw them back out. A depleted property can’t react until you restore it.</section>
     <section><b>Open the drawer</b>Tap Inventory or swipe up on the handle. Drag a stored copy up onto the bench when the drawer fits on screen, or select a copy and use the button to put it away or place it. If the bench is full, swap with the centre object. The two bars show native quantities and dots mark infusions.</section>
+    <section><b>Explore the shop</b>Tap the doorway on the bench. Drag the left stick to walk and swipe to look. Walk to a station and tap its action or use the map. The garden door is beside the counter. The stairs on the right lead down to the cellar.</section>
+    <section><b>Grow and distill</b>Plant and water mint and lavender. After twelve seconds, harvest both. The copper still uses a sprig of each to draw 35 Fragrance from your flowers into a tank. The ice chest draws 35 Cold from ice. Stowed copies are drawn from first.</section>
     <section><b>Keep experimenting</b>Your objects and tanks are saved on this device. The reset button restocks the workshop and preserves discoveries.</section>`
   }
   pages.scrollTop=0
@@ -483,5 +493,22 @@ $('guide').onclick=()=>journal(false)
   if(!state().shop.seen&&current()>=0)message('Mara is waiting at the counter.','Tap Shop to see her request.')
   resize()
   new ResizeObserver(resize).observe(game)
+  if(renderer.isWebGLRenderer){
+    try{
+      shopWalk=explore(renderer,{
+        state,save,changed(){refresh();save()},
+        mute:()=>$('sound').click(),
+        leave(){if(gesture)return false;cancel();audio.flip();return true},
+        bench(){refresh();resize();audio.flip()},
+        counter:()=>$('shopBell').click()
+      },reduced)
+    }catch(error){
+      console.warn('Unable to open shop floor',error)
+      game.removeAttribute('inert')
+      game.classList.remove('roaming')
+      $('walk').hidden=$('explore').hidden=true
+      resize()
+    }
+  }
   requestAnimationFrame(loop)
 }

@@ -62,7 +62,7 @@ export class Motes {
   }
   draw(now){
     requestAnimationFrame(t=>this.draw(t))
-    if(document.hidden || document.querySelector('dialog[open]') || !this.dial || now-this.last < (reduced && !this.drag ? 120 : 14)) return
+    if(this.canvas.parentElement.classList.contains('roaming') || document.hidden || document.querySelector('dialog[open]') || !this.dial || now-this.last < (reduced && !this.drag ? 120 : 14)) return
     const t=now/1000,dt=Math.min(.05,(now-this.last)/1000)
     this.last=now
     const c=this.c

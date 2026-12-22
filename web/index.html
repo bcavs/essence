@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b0f0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Essence 0.4 · The Charm Shop</title>
+<title>Essence · The Old Apothecary</title>
 <link rel="icon" href="art/candle.webp">
 <link rel="preload" href="fonts/cinzel-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="atelier.css">
 <link rel="stylesheet" href="storage.css">
 <link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="explore.css">
 <script type="module" src="start.js"></script>
 </head>
 <body>
@@ -59,7 +60,37 @@
     <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 24h26c-3-3-4-4-4-10a9 9 0 0 0-18 0c0 6-1 7-4 10Zm10 4q3 6 6 0M18 3V1M6 15l-1-2M12 14q0-4 4-5"/></svg>
     <span class="bellText"><span>Shop <b class="money" id="purse">0</b></span><small id="errand"></small></span>
   </button>
+  <button id="explore" aria-label="Explore shop" title="Explore shop" hidden>
+    <svg viewBox="0 0 24 24"><path d="M2 21h20M5 21V9a7 7 0 0 1 14 0v12M8 21V9a4 4 0 0 1 8 0v12M13 14h1"/></svg>
+  </button>
 </main>
+<section id="walk" hidden aria-label="Explore the apothecary">
+  <div id="walkBar">
+    <div><div id="walkOver">Essence · <span id="walkDay"></span></div><div id="walkTitle"></div></div>
+    <div class="walkButtons">
+      <b class="money" id="walkCoins"></b>
+      <button id="walkSound" class="round" aria-label="Mute sound"><svg viewBox="0 0 28 28"><path d="M3 10h5l6-5v18l-6-5H3Z"/><path class="volume" d="M18 9q5 5 0 10m3-13q8 8 0 16"/><path class="silence" d="m19 11 6 6m-6 0 6-6"/></svg></button>
+      <button id="showMap" class="round" aria-label="Shop map"><svg viewBox="0 0 24 24"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3V6Zm7-3v15m6-12v15"/></svg></button>
+    </div>
+  </div>
+  <div id="quest"></div>
+  <div id="signs"></div>
+  <div id="stick" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 4l5 8H45ZM50 96l5-8H45ZM4 50l8-5v10ZM96 50l-8 5V45Z"/></svg><span id="thumb"></span></div>
+  <div id="lookHelp"><span>Drag to look</span>Move with the stick</div>
+  <button hidden id="interact"></button>
+  <div id="walkNote" role="status"></div>
+</section>
+<dialog id="shopMap" aria-label="Floor plan">
+  <div id="floorPlan">
+    <button id="foldMap" class="round" aria-label="Close map">×</button>
+    <button class="destination" style="left:41%;top:23%" data-goto="counter">Counter</button>
+    <button class="destination" style="left:21%;top:49%" data-goto="bench" aria-label="Use workbench">Workbench</button>
+    <button class="destination" style="left:41%;top:65%" data-goto="hall">Shop</button>
+    <button class="destination" style="left:78%;top:33%" data-goto="garden">Garden</button>
+    <button class="destination" style="left:72%;top:81%" data-goto="cellar">Cellar</button>
+  </div>
+  <div id="mapGuide">Choose a destination or walk there using the stick. Drag to look around.<div id="herbs"></div></div>
+</dialog>
 <dialog id="shop" aria-label="The charm shop">
   <div class="shopHead">
     <span id="shopDay"></span>

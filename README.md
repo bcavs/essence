@@ -1,14 +1,21 @@
-# Essence 0.4 for iPhone
+# Essence 0.5 for iPhone
 
-<img src="Essence/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="A crystal drop suspended in a brass dial" width="108">
+Explore a harborside apothecary, draw magical properties out of ordinary objects and sell charms to four regulars. The 3D shop, workbench, garden and cellar share one save on the device.
 
-A one-finger alchemy workshop and charm shop. Draw Weight out of a stone and watch it lift off the table. Pour that Weight into a feather and you might have just the quill a courier needs on a windy road.
+<img src="docs/shop-floor.jpg" width="610" alt="Walking toward the shop counter with the garden arch and cellar stairs on the right">
 
-<img src="docs/workbench.png" width="234" alt="The workbench with three tanks, five objects and the shop bell"> <img src="docs/night-crossing.png" width="234" alt="Mara requests a piece of glowing ice to guide her ferry at night">
+## Explore the Old Apothecary
+
+- **Walk** with the left thumbstick. Drag the view with a second finger to turn or look up and down. On a keyboard, use WASD, drag to look, turn with the left and right arrow keys, and press F to interact.
+- **Visit a station** by facing it at close range and tapping the action button. The map in the upper right (M) takes you straight to any room. The doorway button leaves the workbench.
+- **In the garden**, go through the arch to the right of the counter. Plant a bed, water it, and harvest after 12 seconds. Watered herbs keep growing while you’re away.
+- **In the cellar**, use the copper still with one sprig each of mint and lavender to collect 35 Fragrance. Use the ice chest to collect 35 Cold. Both draw from existing flower or ice reserves, starting with stored copies. They need room for the full dose in an empty or compatible tank. If a dose won't fit, you keep your herbs and reserves.
+
+<img src="docs/front-counter.jpg" width="215" alt="Mara explains her order at the harbor window"> <img src="docs/workbench.png" width="215" alt="The workbench and essence tanks">
 
 ## Your first sale
 
-Tap **Shop** to meet Mara, the ferry keeper. Her **Night crossing** order needs a piece of ice with at least 35 Light and 35 Cold. On a fresh bench, tap **Candle → Light → Ice**. The bell glows when a charm is ready. Tap **Shop → Seal & sell** to press the magic into wax for 8 coins. The ice and all its properties stay on your bench. Give the ice 70 Light before sealing to earn a 3-coin tip.
+Approach the counter and tap **Talk to Mara** to meet Mara, the ferry keeper. Her **Night crossing** order needs a piece of ice with at least 35 Light and 35 Cold. Leave the counter and go to the workbench on the left. On a fresh bench, tap **Candle → Light → Ice**. The bell glows when a charm is ready. Tap **Shop → Seal & sell** to press the magic into wax for 8 coins. The ice and all its properties stay on your bench. Give the ice 70 Light before sealing to earn a 3-coin tip.
 
 - Use the arrows to visit the four customers in any order. Each customer pays once per day. Serve all four to start the next day. The first three days have 12 distinct requests. After that, the customers return with tougher versions.
 - Match every requirement on a single object on the bench. If you have several copies out, the shop checks each and shows the best match. Use **Show a hint** if you get stuck.
@@ -35,9 +42,9 @@ Push to `main` to start **Personal TestFlight** in Xcode Cloud. It archives the 
 
 ## How the app works
 
-SwiftUI hosts the original Three.js workbench in a WKWebView. Its textures, fonts, scripts and sounds run locally. WebGL 2 draws the scene, with an illustrated fallback if hardware graphics are unavailable. The app accepts only its bundled page. It has no server, sign-in, analytics or network dependency.
+SwiftUI hosts the walkable shop and workbench in a WKWebView. Its textures, fonts, scripts and sounds run locally. WebGL 2 draws the scene, with an illustrated fallback if hardware graphics are unavailable. The app accepts only its bundled page. It has no server, sign-in, analytics or network dependency.
 
-The game sends a snapshot to Swift after each completed action. The app writes it atomically to Application Support and restores it at launch. An existing 0.3 workshop opens on the first shop day with its objects, tanks and journal intact. The iPhone app and the Safari version have separate saves. Deleting the app can remove local progress.
+The game sends a snapshot to Swift after each completed action. The app writes it atomically to Application Support and restores it at launch. An existing 0.4 save opens on the shop floor with its inventory, active orders, coins, upgrades, journal and tanks intact. An existing 0.3 workshop opens on the first shop day with its objects, tanks and journal intact. The iPhone app and the Safari version have separate saves. Deleting the app can remove local progress.
 
 ## Development
 
@@ -47,3 +54,5 @@ The game sends a snapshot to Swift after each completed action. The app writes i
 - `scripts/build-simulator.sh` runs an unsigned Xcode simulator build on macOS and checks the embedded resources.
 - Run `scripts/test-iphone.sh` or press **⌘U** in Xcode with a simulator selected. The UI test checks a real tap transfer, app relaunch, restored save and inventory swap in an isolated simulator session.
 - Third-party notices for Three.js, Cinzel and EB Garamond are in `Essence/Game/Notices/`.
+
+The renderer batches static geometry by material and room. The four customers are illustrated with transparent photographic portraits at the 3D counter. The customer art, map, harbor view, rug and building textures were generated with AI for this game. The woodwork, room layouts, plants, props and controls are built in code. If WebGL 2 is unavailable, the illustrated bench and original customer menu remain available.

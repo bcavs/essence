@@ -35,7 +35,7 @@ private struct WorkshopScreen: View {
                         .accessibilityHidden(true)
                     Text("Essence").font(.largeTitle.bold())
                     if phase == .opening {
-                        ProgressView("Opening the workshop…")
+                        ProgressView("Opening the shop")
                     } else {
                         Text("The workshop couldn’t open.")
                         Button("Try again") {

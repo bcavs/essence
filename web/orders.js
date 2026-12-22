@@ -1,3 +1,4 @@
+import {normalizeGarden} from './cultivation.js'
 import {kind,placed,focus,units,fresh} from './stock.js'
 
 export const patrons=[
@@ -142,6 +143,8 @@ export const pourLimit=s=>s.shop?.valve&&[10,35].includes(s.shop.dose)?s.shop.do
 export function restock(s){
   const stock=fresh()
   stock.shop=shopState(s.shop)
+  if(s.garden)stock.garden=normalizeGarden(s.garden)
+  if(s.walker)stock.walker=s.walker
   if(s.tanks.length===4)stock.tanks.push(null)
   return stock
 }

@@ -2,14 +2,13 @@ import {essences,items} from './alchemy.js'
 import {name} from './stock.js'
 import {artwork,signal} from './platform.js'
 import {audio} from './sound.js'
-import {portrait} from './visitors.js'
 import {patrons,assess,buy,order,prices,serve,visit} from './orders.js'
 
 const $=id=>document.getElementById(id)
 const coin=n=>'<b class="money">'+n+'</b>'
 const bounds=([,min,max])=>max===100?(min===100?'100':min+'+') : min?min+'–'+max:max===0?'0':'≤'+max
 const emblem=id=>'<svg class="element" aria-hidden="true" viewBox="0 0 32 32">'+essences[id].icon+'</svg>'
-const badge=(i)=>'<div class="cameo" aria-hidden="true">'+portrait(i)+'</div>'
+const badge=(i)=>'<div class="cameo" aria-hidden="true"><img alt="" src="'+artwork(patrons[i][0].toLowerCase())+'"></div>'
 function costIcon(type){
   return '<svg aria-hidden="true" class="fitting" viewBox="0 0 60 60">'+
     (type==='valve'?
@@ -92,10 +91,15 @@ export function shopCounter(state,prepare,onChange){
   }
   function paint(){
     const s=state(),shop=s.shop
+    dialog.dataset.guest=receipt?.visitor??shop.visitor
     $('shopDay').textContent='Day '+shop.day+' · '+shop.served.length+'/4 served'
     $('balance').textContent=shop.coins
     for(const tab of ['visits','fittings'])$(tab).setAttribute('aria-pressed',String(page===tab))
     paper.innerHTML=page==='fittings'?fittings(s):receipt?completed(s):note(order(s),assess(s))
+    if($('game').classList.contains('roaming')){
+      const back=paper.querySelector('[data-go="bench"]')
+      if(back)back.textContent='Back to shop floor'
+    }
     paper.scrollTop=0
     const hint=paper.querySelector('details')
     if(hint)hint.ontoggle=()=>{
